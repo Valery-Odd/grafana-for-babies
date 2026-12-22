@@ -9,7 +9,7 @@
 Нужны **Git, Docker и Docker Compose**. Лучше взять учебный компьютер, потому что Node Exporter видит процессы и может читать файлы системы.
 
 <details>
-<summary><strong>Как установить Docker на Ubuntu 24.04</strong></summary>
+<summary><strong>Как установить Docker на Ubuntu</strong></summary>
 
 Если Docker ещё не установлен, открой терминал и выполни команды по очереди. Ubuntu сама скачает Git, Docker и Compose из своих репозиториев.
 
