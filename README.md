@@ -6,38 +6,58 @@
 
 ## Перед запуском
 
-Понадобятся **Git** и [Docker Engine с плагином Compose](https://docs.docker.com/engine/install/ubuntu/#install-using-the-apt-repository). Лучше взять учебный компьютер, потому что Node Exporter видит процессы и может читать файлы системы.
+Нужны **Git, Docker и Docker Compose**. Лучше взять учебный компьютер, потому что Node Exporter видит процессы и может читать файлы системы.
 
 <details>
-<summary>Как проверить, что всё установлено?</summary>
+<summary><strong>Как установить Docker на Ubuntu 24.04</strong></summary>
 
-Выполни в терминале три команды.
+Если Docker ещё не установлен, открой терминал и выполни команды по очереди. Ubuntu сама скачает Git, Docker и Compose из своих репозиториев.
 
 ```bash
-git --version
-docker version
-docker compose version
+sudo apt update
+sudo apt install -y git docker.io docker-compose-v2
+sudo systemctl enable --now docker
 ```
 
-Первая покажет версию Git, вторая — разделы `Client` и `Server`, третья — версию Compose. Если ошибок нет, можно начинать.
+Когда `sudo` попросит пароль, введи пароль от Ubuntu. Пока печатаешь, в терминале ничего не видно. Это нормально.
+
+Проверь, что Docker запустился и видит Compose.
+
+```bash
+sudo docker version
+sudo docker compose version
+```
+
+Если первая команда показала `Client` и `Server`, а вторая — версию Compose, всё готово.
 
 </details>
 
 ## 1. Запускаем
 
-Скопируй в терминал все три строки.
+Скопируй в терминал все три строки. Если у тебя Docker уже работает без `sudo`, можешь убрать `sudo` из команд ниже.
 
 ```bash
 git clone https://github.com/Valery-Odd/grafana-for-babies.git
 cd grafana-for-babies
-sh start.sh
+sudo docker compose up -d
 ```
 
-При первом запуске Docker скачает три сервиса, а скрипт сам создаст пароль. В конце увидишь ссылку, логин и пароль. Оставь терминал открытым и не показывай пароль на скриншотах.
+В первый раз Docker скачает образы трёх сервисов. Оставь терминал открытым, он ещё пригодится.
+
+Если раньше запускал стенд командой `sh start.sh`, она по-прежнему работает при доступе к Docker без `sudo`.
 
 ## 2. Заходим в Grafana
 
-Подожди минуту и открой [Linux Lab](http://127.0.0.1:3000/d/linux-lab/linux-lab) в браузере **на этом же компьютере**. Введи логин `admin` и пароль из терминала. Если попал на главную, выбери **Dashboards → Linux Lab**.
+Подожди минуту и открой [Linux Lab](http://127.0.0.1:3000/d/linux-lab/linux-lab) в браузере на этом же компьютере.
+
+| Первый вход | Что ввести |
+|---|---|
+| Логин | `admin` |
+| Пароль | `admin` |
+
+Когда Grafana предложит сменить пароль, задай свой. Если попал на главную, выбери **Dashboards → Linux Lab**.
+
+Пароль `admin` годится только для знакомства с Grafana на своём компьютере. Не открывай стенд в интернет.
 
 Увидишь четыре графика. Три показывают загрузку процессора, занятую память и свободное место на диске. Нас пока интересует самый скучный — **Node Exporter**. Там должна быть прямая линия на единице.
 
@@ -48,9 +68,9 @@ sh start.sh
 Оставь график открытым и выполни в том же терминале все три команды сразу.
 
 ```bash
-docker compose stop node-exporter
+sudo docker compose stop node-exporter
 sleep 45
-docker compose start node-exporter
+sudo docker compose start node-exporter
 ```
 
 Терминал не завис. Пока он ждёт 45 секунд, линия упадёт до **0**. После запуска Node Exporter дай графику ещё полминуты, чтобы вернуться к **1**.
@@ -67,16 +87,16 @@ docker compose start node-exporter
 ## Как всё выключить
 
 ```bash
-docker compose down
+sudo docker compose down
 ```
 
-История, настройки и пароль сохранятся. В следующий раз открой терминал в папке `grafana-for-babies` и выполни `sh start.sh`.
+История, настройки и пароль сохранятся. В следующий раз открой терминал в папке `grafana-for-babies` и выполни `sudo docker compose up -d`.
 
 <details>
 <summary>Если что-то пошло не так</summary>
 
-- **Потерял пароль.** Выполни `sh start.sh` ещё раз. Скрипт покажет пароль из `.env`. Если поменял его в самой Grafana, используй новый.
-- **Grafana не открывается.** Проверь контейнеры командой `docker compose ps -a`. Если какой-то остановился, посмотри последние сообщения командой `docker compose logs --tail=50`.
-- **На графиках No data.** Дай стенду минуту. Затем открой [Targets](http://127.0.0.1:9090/targets). У `node` и `prometheus` должно быть **UP**. Если случайно прервал паузу в третьем шаге, выполни `docker compose start node-exporter`.
+- **Не подходит `admin` / `admin`.** Эти данные для первого входа на новом стенде. Если уже запускал старую версию, загляни в файл `.env` в папке проекта. Начальный пароль записан после `GRAFANA_PASSWORD=`. Если менял его в Grafana, вводи свой.
+- **Grafana не открывается.** Проверь контейнеры командой `sudo docker compose ps -a`. Если какой-то остановился, посмотри последние сообщения командой `sudo docker compose logs --tail=50`.
+- **На графиках No data.** Дай стенду минуту. Затем открой [Targets](http://127.0.0.1:9090/targets). У `node` и `prometheus` должно быть **UP**. Если случайно прервал паузу в третьем шаге, выполни `sudo docker compose start node-exporter`.
 
 </details>
