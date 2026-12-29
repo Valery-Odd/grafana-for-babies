@@ -89,7 +89,9 @@ sudo docker compose start node-exporter
 sudo docker compose down
 ```
 
-История, настройки и пароль сохранятся. В следующий раз открой терминал в папке `grafana-for-babies` и выполни `sudo docker compose up -d`.
+История, настройки и пароль сохранятся. Не добавляй к команде `-v`: этот флаг удалит тома с историей Prometheus и настройками Grafana.
+
+В следующий раз открой терминал в папке `grafana-for-babies` и выполни `sudo docker compose up -d`.
 
 <details>
 <summary>Если что-то пошло не так</summary>
